@@ -8,7 +8,7 @@ from pretix.base.models import Order, Quota
 
 from pretix_parentduties.models import DutySignup
 
-from .conftest import make_order
+from .conftest import final_path, make_order
 
 
 @pytest.fixture
@@ -49,12 +49,12 @@ def test_full_checkout_with_slot(shop, item, slot, widget):
     c = Client()
     r = fill_cart(c, shop, item, widget)
     # After the questions, the parent duty step comes next
-    assert r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert final_path(r).endswith("/checkout/parentduties/")
     assert "Kuchen Montag" in r.content.decode()
 
     r = c.post(step_url(shop, widget), {"parentduties-duty": str(slot.pk),
                                         "parentduties-helper_name": "Anna Muster"}, follow=True)
-    assert r.redirect_chain[-1][0].endswith("/checkout/confirm/")
+    assert final_path(r).endswith("/checkout/confirm/")
     html = r.content.decode()
     assert "Kuchen Montag" in html
     assert 'name="parentduties_commit"' in html
@@ -80,7 +80,7 @@ def test_step_hidden_for_donation_only(shop, donation, slot):
     donation.save()
     c = Client()
     r = fill_cart(c, shop, donation)
-    assert not r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert not final_path(r).endswith("/checkout/parentduties/")
     confirm(c, shop, commit=False)
     order = Order.objects.get(event=shop)
     assert not order.parentduty_signups.exists()
@@ -90,7 +90,7 @@ def test_step_hidden_when_not_live(shop, item, slot):
     shop.settings.parentduties_live = False
     c = Client()
     r = fill_cart(c, shop, item)
-    assert not r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert not final_path(r).endswith("/checkout/parentduties/")
 
 
 def test_family_known(shop, item, slot):
@@ -104,7 +104,7 @@ def test_family_known(shop, item, slot):
     assert "already registered for your family" in html
     assert "Kuchen Montag" not in html  # no details for strangers
     r = c.post(step_url(shop), {}, follow=True)
-    assert r.redirect_chain[-1][0].endswith("/checkout/confirm/")
+    assert final_path(r).endswith("/checkout/confirm/")
     confirm(c, shop, commit=False)
     order = Order.objects.exclude(pk=first.pk).get(event=shop)
     s = order.parentduty_signups.get()
@@ -140,7 +140,7 @@ def test_slot_fills_up_before_confirm(shop, item, slot, slot2):
     create_signups_for_order(make_order(shop, item, email="x@y.de"), {"choice": "slot", "slots": [slot.pk]})
     r = confirm(c, shop)
     assert Order.objects.filter(event=shop).count() == 1  # only the other one
-    assert r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert final_path(r).endswith("/checkout/parentduties/")
 
 
 def test_sibling_code_and_validation(shop, item, slot):
@@ -149,7 +149,7 @@ def test_sibling_code_and_validation(shop, item, slot):
     r = c.post(step_url(shop), {"parentduties-duty": "sibling"})
     assert "Please enter the order code" in r.content.decode()
     r = c.post(step_url(shop), {"parentduties-duty": "sibling", "parentduties-sibling_code": "ab123"}, follow=True)
-    assert r.redirect_chain[-1][0].endswith("/checkout/confirm/")
+    assert final_path(r).endswith("/checkout/confirm/")
     confirm(c, shop, commit=False)
     s = DutySignup.objects.get()
     assert s.kind == DutySignup.KIND_SIBLING and s.status == DutySignup.STATUS_NEEDS_REVIEW
@@ -173,7 +173,7 @@ def test_cannot_help_option(shop, item, slot):
     r = c.post(step_url(shop), {"parentduties-duty": "cannot_help"})
     assert "Please tell us briefly why" in r.content.decode()
     r = c.post(step_url(shop), {"parentduties-duty": "cannot_help", "parentduties-reason": "Krank"}, follow=True)
-    assert r.redirect_chain[-1][0].endswith("/checkout/confirm/")
+    assert final_path(r).endswith("/checkout/confirm/")
 
 
 def test_multiple(shop, item, slot, slot2):
@@ -186,7 +186,7 @@ def test_multiple(shop, item, slot, slot2):
     shop.settings.parentduties_max_per_family = 2
     r = c.post(step_url(shop), {"parentduties-duty": [str(slot.pk), str(slot2.pk)], "parentduties-helper_name": "A"},
                follow=True)
-    assert r.redirect_chain[-1][0].endswith("/checkout/confirm/")
+    assert final_path(r).endswith("/checkout/confirm/")
     confirm(c, shop)
     assert DutySignup.objects.filter(kind="slot", status="active").count() == 2
 

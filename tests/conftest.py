@@ -1,5 +1,6 @@
 import datetime
 import time
+from urllib.parse import urlsplit
 
 import pytest
 from django.utils import translation
@@ -86,6 +87,15 @@ def slot2(event, category_setup):
 
 
 _counter = {"n": 0}
+
+
+def final_path(response):
+    """Path of the last redirect, without query string.
+
+    Since pretix 2026.10.0 checkout redirects can carry an empty query
+    string ("/checkout/parentduties/?"), so compare paths only.
+    """
+    return urlsplit(response.redirect_chain[-1][0]).path
 
 
 def make_order(event, item, code=None, email="familie@example.org", status=None):

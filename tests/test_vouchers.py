@@ -12,7 +12,7 @@ from pretix_parentduties.services import (
     create_signups_for_order, order_triggers, positions_trigger, waiving_vouchers,
 )
 
-from .conftest import make_order
+from .conftest import final_path, make_order
 
 
 @pytest.fixture
@@ -185,7 +185,7 @@ def checkout(event, item, voucher_code=None, email="familie@example.org"):
 
 def test_checkout_with_exempt_voucher_skips_step(shop, item, slot, exempt_voucher):
     c, base, r = checkout(shop, item, "ELTERNFREI")
-    assert not r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert not final_path(r).endswith("/checkout/parentduties/")
     assert "Kuchen Montag" not in r.content.decode()
     c.post(base + "/checkout/confirm/", {})
     order = Order.objects.get(event=shop)
@@ -199,7 +199,7 @@ def test_checkout_staff_pass_with_children(shop, item, staff_pass, slot, staff_v
     c.post(base + "/cart/add", {f"item_{item.pk}": "2"}, follow=True)  # two children
     c.post(base + "/cart/add", {f"item_{staff_pass.pk}": "1", "_voucher_code": "TEAM2027"}, follow=True)
     r = c.post(base + "/checkout/questions/", {"email": "team@x.de", "email_repeat": "team@x.de"}, follow=True)
-    assert not r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert not final_path(r).endswith("/checkout/parentduties/")
     c.post(base + "/checkout/confirm/", {})
     order = Order.objects.get(event=shop)
     assert order.positions.count() == 3
@@ -209,10 +209,10 @@ def test_checkout_staff_pass_with_children(shop, item, staff_pass, slot, staff_v
     c2 = Client()
     c2.post(base + "/cart/add", {f"item_{item.pk}": "1"}, follow=True)
     r = c2.post(base + "/checkout/questions/", {"email": "papa@x.de", "email_repeat": "papa@x.de"}, follow=True)
-    assert r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert final_path(r).endswith("/checkout/parentduties/")
     r = c2.post(base + "/checkout/parentduties/", {"parentduties-duty": "sibling",
                                                    "parentduties-sibling_code": order.code}, follow=True)
-    assert r.redirect_chain[-1][0].endswith("/checkout/confirm/")
+    assert final_path(r).endswith("/checkout/confirm/")
     c2.post(base + "/checkout/confirm/", {})
     later = Order.objects.exclude(pk=order.pk).get(event=shop)
     s = later.parentduty_signups.get()
@@ -225,12 +225,12 @@ def test_checkout_position_voucher_with_second_child(shop, item, slot, position_
     c.post(base + "/cart/add", {f"item_{item.pk}": "1", "_voucher_code": "NURKIND"}, follow=True)
     c.post(base + "/cart/add", {f"item_{item.pk}": "1"}, follow=True)
     r = c.post(base + "/checkout/questions/", {"email": "f@x.de", "email_repeat": "f@x.de"}, follow=True)
-    assert r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert final_path(r).endswith("/checkout/parentduties/")
 
 
 def test_checkout_with_normal_voucher_keeps_step(shop, item, slot, normal_voucher):
     c, base, r = checkout(shop, item, "RABATT")
-    assert r.redirect_chain[-1][0].endswith("/checkout/parentduties/")
+    assert final_path(r).endswith("/checkout/parentduties/")
 
 
 # ---------------------------------------------------------------- backend
