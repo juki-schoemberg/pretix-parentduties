@@ -1,6 +1,6 @@
 # Umsetzungsstand
 
-Stand: 11.11.2026, Version 0.5.1, getestet gegen pretix 2026.9.0 (Python 3.13).
+Stand: 11.12.2026, Version 0.6.0, getestet gegen pretix 2026.10.1 (Python 3.13).
 
 ## Fertig (Ausbaustufe 1 / MVP)
 
@@ -92,8 +92,8 @@ Zusagen in der REST-API der Bestellung (`plugin_data`).
   klein darunter, Datum mit Wochentag und Uhrzeit in eigener Spalte, „Auswählen“-Button rechts,
   volle Dienste als „Ausgebucht“ (mit Warteliste-Häkchen, falls aktiv).
 - Das Feld „Bestellcode der Geschwister-Anmeldung“ steht direkt unter der Option „Ein
-  Geschwisterkind ist schon angemeldet“ und erscheint erst, wenn diese ausgewählt ist (per CSS,
-  ohne JavaScript; sehr alte Browser zeigen es einfach dauerhaft).
+  Geschwisterkind ist schon angemeldet“ und erscheint erst, wenn diese ausgewählt ist (per CSS
+  `:has()`, zusätzlich per `presale.js` für Browser ohne `:has()`).
   Genauso steht „Grund“ direkt unter „Wir können leider keinen Dienst übernehmen“.
 - „Wer hilft mit?“ (Name, Telefon) ist ein eigener Abschnitt im Stil von pretix' „Deine
   Informationen“ und wird ausgeblendet, sobald eine Alternative gewählt ist. Pflichtfelder sind wie
@@ -102,6 +102,23 @@ Zusagen in der REST-API der Bestellung (`plugin_data`).
 - pretix' Content-Security-Policy blockiert Inline-Styles; alle Styles liegen deshalb in
   `static/pretix_parentduties/presale.css` und `control.css`.
 - API: `parentduty_categories/` neu, bei Slots ersetzt `category` das Feld `tag`.
+
+## Version 0.6.0
+
+- **Alle Dienste vergeben:** Hat keiner der für den Warenkorb angebotenen Dienste noch einen
+  freien Platz, zeigt der Schritt einen Hinweis und bietet (vorausgewählt) „Alle Elterndienste sind
+  bereits vergeben“ an. Die Bestellung geht durch und landet als offene Zusage (`slot` ohne Slot,
+  `needs_review`) mit Notiz in der Klärungsliste; keine Benachrichtigung. Bei aktiver Warteliste
+  können sich diese Familien zusätzlich auf volle Dienste setzen.
+- **Einstellung „Ausgebuchte Elterndienste ans Ende sortieren“** (Standard aus): Im Checkout und
+  auf der Dienst-Seite stehen volle Dienste am Ende ihrer Kategorie, Kategorien ganz ohne freien
+  Platz rutschen ans Ende.
+- **Geschwister-Option** mit Hinweis, dass normalerweise über die E-Mail-Adresse zugeordnet wird;
+  der Bestellcode ist ein Unterfeld direkt unter der Option.
+- **„erforderlich“** auch am Titel des Schritts, wenn er Pflicht ist.
+- **Telefonnummer** von „Deine Informationen“ wird als Telefon des Helfers vorbefüllt.
+- **Slot-Formular:** Datum und Uhrzeiten bleiben beim Bearbeiten erhalten (Datumsfelder brauchen
+  ISO-Werte, das lokalisierte Datum wurde vom Browser verworfen).
 
 ## Bewusste Abweichungen vom Konzept
 
