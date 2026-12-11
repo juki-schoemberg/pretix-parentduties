@@ -321,3 +321,31 @@ def test_sibling_code_errors_shown_at_field(shop, item, slot):
     html = c.post(step_url(shop), {"parentduties-duty": "sibling"}).content.decode()
     sub = re.search(r'<div class="parentduties-alt-detail parentduties-subfield[^"]*has-error".*?</div>', html, re.S)
     assert sub and "Please enter the order code" in sub.group(0)
+
+
+def test_helper_phone_prefilled_from_contact_data(shop, item, slot):
+    shop.settings.order_phone_asked = True
+    shop.settings.parentduties_ask_phone = "optional"
+    c = Client()
+    c.post(base(shop) + "/cart/add", {f"item_{item.pk}": "1"})
+    r = c.post(base(shop) + "/checkout/questions/", {
+        "email": "familie@example.org", "email_repeat": "familie@example.org",
+        "phone_0": "+49", "phone_1": "170 1234567",
+    }, follow=True)
+    assert final_path(r).endswith("/checkout/parentduties/")
+    tag = re.search(r'<input[^>]*name="parentduties-helper_phone"[^>]*>', r.content.decode()).group(0)
+    assert 'value="+49 170 1234567"' in tag
+
+    # a number entered in the step wins over the contact data
+    c.post(step_url(shop), {"parentduties-duty": str(slot.pk), "parentduties-helper_name": "Anna",
+                            "parentduties-helper_phone": "0711 99"})
+    tag = re.search(r'<input[^>]*name="parentduties-helper_phone"[^>]*>', c.get(step_url(shop)).content.decode())
+    assert 'value="0711 99"' in tag.group(0)
+
+
+def test_helper_phone_empty_without_contact_phone(shop, item, slot):
+    shop.settings.parentduties_ask_phone = "optional"
+    c = Client()
+    html = fill_cart(c, shop, item).content.decode()
+    tag = re.search(r'<input[^>]*name="parentduties-helper_phone"[^>]*>', html).group(0)
+    assert "value=" not in tag

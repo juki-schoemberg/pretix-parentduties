@@ -52,6 +52,15 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
         )
 
     @cached_property
+    def contact_phone(self):
+        """Phone number from "Your information" (if pretix asks for it), to prefill the helper's phone."""
+        phone = (self.cart_session.get("contact_form_data") or {}).get("phone")
+        if not phone:
+            return ""
+        from pretix.base.templatetags.phone_format import phone_format
+        return phone_format(phone, html=False)
+
+    @cached_property
     def family_signup(self):
         return find_family_signup(self.request.event, self.cart_session.get("email"))
 
@@ -104,7 +113,7 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
         initial["sibling_code"] = stored.get("sibling_code", "")
         initial["reason"] = stored.get("note", "")
         initial["helper_name"] = stored.get("helper_name", "")
-        initial["helper_phone"] = stored.get("helper_phone", "")
+        initial["helper_phone"] = stored.get("helper_phone") or self.contact_phone
         return DutyChoiceForm(
             data=self.request.POST if self.request.method == "POST" else None,
             event=self.request.event,
