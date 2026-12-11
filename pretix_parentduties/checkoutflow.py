@@ -9,8 +9,8 @@ from pretix.presale.views import CartMixin
 from .forms import DutyChoiceForm
 from .models import DutySlot
 from .services import (
-    CHOICE_CANNOT_HELP, CHOICE_FAMILY, CHOICE_SIBLING, CHOICE_SLOT, SESSION_KEY, available_slots, find_family_signup,
-    group_by_category, is_live, positions_trigger,
+    CHOICE_ALL_FULL, CHOICE_CANNOT_HELP, CHOICE_FAMILY, CHOICE_SIBLING, CHOICE_SLOT, SESSION_KEY, available_slots,
+    find_family_signup, group_by_category, is_live, no_free_slot, positions_trigger,
 )
 
 
@@ -95,6 +95,11 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
             )
         elif stored.get("choice"):
             initial["duty"] = stored["choice"]
+        elif no_free_slot(self.slots):
+            # nothing left to choose: preselect the way through
+            initial["duty"] = [CHOICE_ALL_FULL] if self.request.event.settings.parentduties_allow_multiple else (
+                CHOICE_ALL_FULL
+            )
         initial["waitlist"] = [str(pk) for pk in stored.get("waitlist") or []]
         initial["sibling_code"] = stored.get("sibling_code", "")
         initial["reason"] = stored.get("note", "")
@@ -136,6 +141,7 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
         waitlisted = self.form["waitlist"].value() if "waitlist" in self.form.fields else []
         waitlisted = {str(v) for v in waitlisted or []}
         ctx["waitlist_offered"] = self.form.waitlist_offered
+        ctx["all_full"] = self.form.all_full
 
         for slot in self.slots:
             slot.checked = str(slot.pk) in selected
@@ -148,8 +154,15 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
         offered = {v for v, _label in self.form.alternatives}
         ctx["offer_sibling"] = CHOICE_SIBLING in offered
         ctx["offer_cannot_help"] = CHOICE_CANNOT_HELP in offered
+        help_texts = {
+            CHOICE_ALL_FULL: _(
+                "You can still complete your registration. We have made a note of your family and will get "
+                "in touch if we need help after all."
+            ),
+        }
         ctx["alternatives"] = [
-            {"value": v, "label": label, "checked": v in selected} for v, label in self.form.alternatives
+            {"value": v, "label": label, "checked": v in selected, "help": help_texts.get(v, "")}
+            for v, label in self.form.alternatives
         ]
         return ctx
 

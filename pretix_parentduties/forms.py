@@ -8,7 +8,8 @@ from i18nfield.forms import I18nFormField, I18nTextarea, I18nTextInput
 from . import conf
 from .models import DutyCategory, DutySignup, DutySlot, ItemDutyConfig, VoucherDutyConfig
 from .services import (
-    CHOICE_CANNOT_HELP, CHOICE_SIBLING, CHOICE_SKIP, CHOICE_SLOT, max_duties, waitlist_active,
+    CHOICE_ALL_FULL, CHOICE_CANNOT_HELP, CHOICE_SIBLING, CHOICE_SKIP, CHOICE_SLOT, max_duties, no_free_slot,
+    waitlist_active,
 )
 
 ASK_CHOICES = (
@@ -38,6 +39,10 @@ class DutyChoiceForm(forms.Form):
 
         choices = [(str(slot.pk), str(slot.name)) for slot in slots]
         self.alternatives = []
+        # Nothing left to choose: offer a way through instead of blocking the checkout.
+        self.all_full = no_free_slot(slots)
+        if self.all_full:
+            self.alternatives.append((CHOICE_ALL_FULL, _("All duties are already taken")))
         if s.parentduties_sibling_code:
             self.alternatives.append((CHOICE_SIBLING, _("A sibling is already registered")))
         if s.parentduties_allow_cannot_help:
@@ -113,7 +118,7 @@ class DutyChoiceForm(forms.Form):
         choice = alternatives[0] if alternatives else CHOICE_SLOT
         data["choice"] = choice
         data["slots"] = [int(v) for v in slot_values]
-        if data.get("waitlist") and choice != CHOICE_SLOT:
+        if data.get("waitlist") and choice not in (CHOICE_SLOT, CHOICE_ALL_FULL):
             self.add_error("waitlist", _("The waitlist is only available together with a duty you take on now."))
 
         s = self.event.settings
@@ -139,7 +144,7 @@ class DutyChoiceForm(forms.Form):
             "note": (d.get("reason") or "").strip() if choice == CHOICE_CANNOT_HELP else "",
             "helper_name": (d.get("helper_name") or "").strip() if choice == CHOICE_SLOT else "",
             "helper_phone": (d.get("helper_phone") or "").strip() if choice == CHOICE_SLOT else "",
-            "waitlist": [int(v) for v in d.get("waitlist") or []] if choice == CHOICE_SLOT else [],
+            "waitlist": [int(v) for v in d.get("waitlist") or []] if choice in (CHOICE_SLOT, CHOICE_ALL_FULL) else [],
         }
 
 

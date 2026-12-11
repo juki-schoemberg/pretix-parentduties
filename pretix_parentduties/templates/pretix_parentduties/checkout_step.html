@@ -15,6 +15,15 @@
             </div>
         {% else %}
             {% if intro %}<div class="parentduties-intro">{{ intro|rich_text }}</div>{% endif %}
+            {% if all_full %}
+                <div class="alert alert-info parentduties-all-full">
+                    {% blocktrans trimmed %}
+                        All parent duties are already taken – thank you to all families who signed up!
+                        You can still complete your registration: choose “All duties are already taken”
+                        below and we will get in touch if we need help after all.
+                    {% endblocktrans %}
+                </div>
+            {% endif %}
             {% bootstrap_form_errors form type="non_fields" %}
             {% if form.duty.errors %}
                 <div class="alert alert-danger">{% for e in form.duty.errors %}{{ e }} {% endfor %}</div>
@@ -25,9 +34,9 @@
             <fieldset>
                 <legend class="sr-only">{% trans "Duty" %}</legend>
                 {% if multiple %}
-                    {% include "pretix_parentduties/fragment_slots.html" with groups=slot_groups input_type="checkbox" input_name=form.duty.html_name id_prefix="ppd-" show_waitlist=waitlist_offered waitlist_name="parentduties-waitlist" show_uncategorized_heading=has_categories %}
+                    {% include "pretix_parentduties/fragment_slots.html" with groups=slot_groups input_type="checkbox" input_name=form.duty.html_name id_prefix="ppd-" show_waitlist=waitlist_offered waitlist_name="parentduties-waitlist" show_uncategorized_heading=has_categories all_full=all_full %}
                 {% else %}
-                    {% include "pretix_parentduties/fragment_slots.html" with groups=slot_groups input_type="radio" input_name=form.duty.html_name id_prefix="ppd-" show_waitlist=waitlist_offered waitlist_name="parentduties-waitlist" show_uncategorized_heading=has_categories %}
+                    {% include "pretix_parentduties/fragment_slots.html" with groups=slot_groups input_type="radio" input_name=form.duty.html_name id_prefix="ppd-" show_waitlist=waitlist_offered waitlist_name="parentduties-waitlist" show_uncategorized_heading=has_categories all_full=all_full %}
                 {% endif %}
                 {% if form.helper_name or form.helper_phone %}
                     {# hidden while one of the alternatives is selected (presale.css) #}
@@ -47,13 +56,17 @@
                                      aria-labelledby="ppd-alt-{{ alt.value }}-legend">
                                 <div class="col-md-10 col-sm-9 col-xs-12">
                                     <h4 class="h4" id="ppd-alt-{{ alt.value }}-legend">{{ alt.label }}</h4>
+                                    {% if alt.help %}
+                                        <p class="parentduties-alt-help" id="ppd-alt-{{ alt.value }}-help">{{ alt.help }}</p>
+                                    {% endif %}
                                 </div>
                                 <div class="col-md-2 col-sm-3 col-xs-6 availability-box available">
                                     <label class="btn btn-default btn-checkbox">
                                         <input type="{% if multiple %}checkbox{% else %}radio{% endif %}"
                                                name="{{ form.duty.html_name }}" value="{{ alt.value }}"
                                                {% if alt.checked %}checked{% endif %}
-                                               aria-labelledby="ppd-alt-{{ alt.value }}-legend">
+                                               aria-labelledby="ppd-alt-{{ alt.value }}-legend"
+                                               {% if alt.help %}aria-describedby="ppd-alt-{{ alt.value }}-help"{% endif %}>
                                         {% trans "Select" context "checkbox" %}
                                     </label>
                                 </div>

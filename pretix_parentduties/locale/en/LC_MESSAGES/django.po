@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pretix-parentduties\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 02:27+0000\n"
+"POT-Creation-Date: 2026-12-11 16:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: JuKi Schömberg e.V.\n"
 "Language-Team: English\n"
@@ -41,13 +41,21 @@ msgstr "Please choose your parent duty."
 msgid "The duty you chose has just been filled up, please choose another one."
 msgstr "The duty you chose has just been filled up, please choose another one."
 
-#: checkoutflow.py:117
+#: checkoutflow.py:122
 msgid ""
 "We had difficulties processing your input. Please review the errors below."
 msgstr ""
 "We had difficulties processing your input. Please review the errors below."
 
-#: conf.py:20 forms.py:194 templates/pretix_parentduties/confirm_content.html:5
+#: checkoutflow.py:159
+msgid ""
+"You can still complete your registration. We have made a note of your family "
+"and will get in touch if we need help after all."
+msgstr ""
+"You can still complete your registration. We have made a note of your family "
+"and will get in touch if we need help after all."
+
+#: conf.py:20 forms.py:199 templates/pretix_parentduties/confirm_content.html:5
 #: templates/pretix_parentduties/voucher_form.html:4
 msgid "Parent duty"
 msgstr "Parent duty"
@@ -72,8 +80,7 @@ msgstr "Your parent duty has changed: {parent_duty_name}"
 msgid ""
 "Hello,\n"
 "\n"
-"good news: a spot has become free in the duty you were waiting for. We have "
-"moved your parent duty for order {code} there:\n"
+"good news: a spot has become free in the duty you were waiting for. We have moved your parent duty for order {code} there:\n"
 "\n"
 "{parent_duty}\n"
 "\n"
@@ -85,8 +92,7 @@ msgid ""
 msgstr ""
 "Hello,\n"
 "\n"
-"good news: a spot has become free in the duty you were waiting for. We have "
-"moved your parent duty for order {code} there:\n"
+"good news: a spot has become free in the duty you were waiting for. We have moved your parent duty for order {code} there:\n"
 "\n"
 "{parent_duty}\n"
 "\n"
@@ -106,9 +112,7 @@ msgstr "A spot is free: {parent_duty_waitlist_slot}"
 msgid ""
 "Hello,\n"
 "\n"
-"a spot has become free in “{parent_duty_waitlist_slot}”, which you were "
-"waiting for. If you want to switch, please do so quickly – first come, first "
-"served:\n"
+"a spot has become free in “{parent_duty_waitlist_slot}”, which you were waiting for. If you want to switch, please do so quickly – first come, first served:\n"
 "{parent_duty_url}\n"
 "\n"
 "Your current duty stays as it is until you change it:\n"
@@ -119,9 +123,7 @@ msgid ""
 msgstr ""
 "Hello,\n"
 "\n"
-"a spot has become free in “{parent_duty_waitlist_slot}”, which you were "
-"waiting for. If you want to switch, please do so quickly – first come, first "
-"served:\n"
+"a spot has become free in “{parent_duty_waitlist_slot}”, which you were waiting for. If you want to switch, please do so quickly – first come, first served:\n"
 "{parent_duty_url}\n"
 "\n"
 "Your current duty stays as it is until you change it:\n"
@@ -130,47 +132,51 @@ msgstr ""
 "Thank you for lending a hand!\n"
 "{event}"
 
-#: forms.py:15
+#: forms.py:16
 msgctxt "parentduties_ask"
 msgid "Don't ask"
 msgstr "Don't ask"
 
-#: forms.py:16
+#: forms.py:17
 msgctxt "parentduties_ask"
 msgid "Optional"
 msgstr "Optional"
 
-#: forms.py:17
+#: forms.py:18
 msgctxt "parentduties_ask"
 msgid "Required"
 msgstr "Required"
 
-#: forms.py:42
+#: forms.py:45
+msgid "All duties are already taken"
+msgstr "All duties are already taken"
+
+#: forms.py:47
 msgid "A sibling is already registered"
 msgstr "A sibling is already registered"
 
-#: forms.py:44
+#: forms.py:49
 msgid "Unfortunately we cannot take on a duty"
 msgstr "Unfortunately we cannot take on a duty"
 
-#: forms.py:46
+#: forms.py:51
 msgid "Decide later"
 msgstr "Decide later"
 
-#: forms.py:51 forms.py:163 forms.py:278 forms.py:291 models.py:182
-#: reports.py:66 templates/pretix_parentduties/checkout_step.html:26
+#: forms.py:56 forms.py:168 forms.py:286 forms.py:299 models.py:182
+#: reports.py:66 templates/pretix_parentduties/checkout_step.html:35
 #: templates/pretix_parentduties/order_duty.html:66
 #: templates/pretix_parentduties/signups.html:34
 #: templates/pretix_parentduties/slots.html:33
 msgid "Duty"
 msgstr "Duty"
 
-#: forms.py:52 forms.py:164 forms.py:308 views.py:241
+#: forms.py:57 forms.py:169 forms.py:316 views.py:241
 msgid "Please choose a duty."
 msgstr "Please choose a duty."
 
-#: forms.py:57 signals.py:270
-#: templates/pretix_parentduties/fragment_slots.html:65
+#: forms.py:62 signals.py:270
+#: templates/pretix_parentduties/fragment_slots.html:66
 #: templates/pretix_parentduties/order_duty.html:44
 #: templates/pretix_parentduties/settings.html:29
 #: templates/pretix_parentduties/slots.html:37
@@ -178,65 +184,65 @@ msgstr "Please choose a duty."
 msgid "Waitlist"
 msgstr "Waitlist"
 
-#: forms.py:61
+#: forms.py:66
 msgid "Order code of the sibling's registration"
 msgstr "Order code of the sibling's registration"
 
-#: forms.py:62
+#: forms.py:67
 msgid "You can find it in the confirmation email of the other registration."
 msgstr "You can find it in the confirmation email of the other registration."
 
-#: forms.py:66
+#: forms.py:71
 msgid "Reason"
 msgstr "Reason"
 
-#: forms.py:70 models.py:38 models.py:65
+#: forms.py:75 models.py:38 models.py:65
 msgid "Name"
 msgstr "Name"
 
-#: forms.py:72 forms.py:170
+#: forms.py:77 forms.py:175
 msgid "Name of the person who will take on the duty."
 msgstr "Name of the person who will take on the duty."
 
-#: forms.py:76 forms.py:174
+#: forms.py:81 forms.py:179
 msgid "Phone number"
 msgstr "Phone number"
 
-#: forms.py:77 forms.py:176
+#: forms.py:82 forms.py:181
 msgid "So we can reach you on the day of the duty."
 msgstr "So we can reach you on the day of the duty."
 
-#: forms.py:101
+#: forms.py:106
 msgid "Please choose either duties or one of the alternatives."
 msgstr "Please choose either duties or one of the alternatives."
 
-#: forms.py:104
+#: forms.py:109
 #, python-format
 msgid "You can choose at most %(max)s duties."
 msgstr "You can choose at most %(max)s duties."
 
-#: forms.py:110 forms.py:184
+#: forms.py:115 forms.py:189
 #, python-format
 msgid "The duty “%(name)s” is already full, please choose another one."
 msgstr "The duty “%(name)s” is already full, please choose another one."
 
-#: forms.py:117
+#: forms.py:122
 msgid "The waitlist is only available together with a duty you take on now."
 msgstr "The waitlist is only available together with a duty you take on now."
 
-#: forms.py:121
+#: forms.py:126
 msgid "Please enter the order code of the other registration."
 msgstr "Please enter the order code of the other registration."
 
-#: forms.py:124
+#: forms.py:129
 msgid "Please tell us briefly why."
 msgstr "Please tell us briefly why."
 
-#: forms.py:127 forms.py:129
+#: forms.py:132 forms.py:134
 msgid "This field is required."
 msgstr "This field is required."
 
-#: forms.py:149
+#: forms.py:154
 msgid ""
 "Please set a change deadline – otherwise parents cannot switch to the free "
 "spot themselves."
@@ -244,87 +250,87 @@ msgstr ""
 "Please set a change deadline – otherwise parents cannot switch to the free "
 "spot themselves."
 
-#: forms.py:168 templates/pretix_parentduties/checkout_step.html:35
+#: forms.py:173 templates/pretix_parentduties/checkout_step.html:44
 msgid "Who will help?"
 msgstr "Who will help?"
 
-#: forms.py:231 models.py:72 templates/pretix_parentduties/categories.html:25
+#: forms.py:239 models.py:72 templates/pretix_parentduties/categories.html:25
 #: templates/pretix_parentduties/items.html:14
 msgid "Category"
 msgstr "Category"
 
-#: forms.py:232
+#: forms.py:240
 msgid "Manage categories and their order under Parent duties → Categories."
 msgstr "Manage categories and their order under Parent duties → Categories."
 
-#: forms.py:251
+#: forms.py:259
 msgid "The end time must not be before the start time."
 msgstr "The end time must not be before the start time."
 
-#: forms.py:286 templates/pretix_parentduties/signups.html:24
+#: forms.py:294 templates/pretix_parentduties/signups.html:24
 #: templates/pretix_parentduties/signups.html:73
 msgid "Order code"
 msgstr "Order code"
 
-#: forms.py:288 models.py:179
+#: forms.py:296 models.py:179
 msgid "Type"
 msgstr "Type"
 
-#: forms.py:289 models.py:154
+#: forms.py:297 models.py:154
 msgid "Own duty"
 msgstr "Own duty"
 
-#: forms.py:289 models.py:156 templates/pretix_parentduties/signups.html:66
+#: forms.py:297 models.py:156 templates/pretix_parentduties/signups.html:66
 msgid "Exempt"
 msgstr "Exempt"
 
-#: forms.py:303
+#: forms.py:311
 msgid "Unknown order code."
 msgstr "Unknown order code."
 
-#: forms.py:313
+#: forms.py:321
 msgid "Order code of the family's registration"
 msgstr "Order code of the family's registration"
 
-#: forms.py:318
+#: forms.py:326
 msgid "Checkout step live"
 msgstr "Checkout step live"
 
-#: forms.py:319
+#: forms.py:327
 msgid ""
 "Only turn this on once all duties are set up. Before that, nobody is asked."
 msgstr ""
 "Only turn this on once all duties are set up. Before that, nobody is asked."
 
-#: forms.py:322
+#: forms.py:330
 msgid "Step is mandatory"
 msgstr "Step is mandatory"
 
-#: forms.py:323
+#: forms.py:331
 msgid "If unchecked, parents can postpone their decision."
 msgstr "If unchecked, parents can postpone their decision."
 
-#: forms.py:325
+#: forms.py:333
 msgid "Title of the step"
 msgstr "Title of the step"
 
-#: forms.py:326
+#: forms.py:334
 msgid "Introduction"
 msgstr "Introduction"
 
-#: forms.py:328
+#: forms.py:336
 msgid "Offer “Unfortunately we cannot take on a duty”"
 msgstr "Offer “Unfortunately we cannot take on a duty”"
 
-#: forms.py:331
+#: forms.py:339
 msgid "Require a reason for “cannot help”"
 msgstr "Require a reason for “cannot help”"
 
-#: forms.py:334
+#: forms.py:342
 msgid "Sibling fallback via order code"
 msgstr "Sibling fallback via order code"
 
-#: forms.py:335
+#: forms.py:343
 msgid ""
 "Families with different email addresses can refer to the registration of a "
 "sibling."
@@ -332,31 +338,31 @@ msgstr ""
 "Families with different email addresses can refer to the registration of a "
 "sibling."
 
-#: forms.py:338
+#: forms.py:346
 msgid "Allow several duties per family"
 msgstr "Allow several duties per family"
 
-#: forms.py:341
+#: forms.py:349
 msgid "Maximum number of duties per family"
 msgstr "Maximum number of duties per family"
 
-#: forms.py:344
+#: forms.py:352
 msgid "Ask for the name of the helping person"
 msgstr "Ask for the name of the helping person"
 
-#: forms.py:346
+#: forms.py:354
 msgid "Ask for a phone number"
 msgstr "Ask for a phone number"
 
-#: forms.py:348
+#: forms.py:356
 msgid "Commitment checkbox on the confirmation page"
 msgstr "Commitment checkbox on the confirmation page"
 
-#: forms.py:351
+#: forms.py:359
 msgid "Parents may change their duty until"
 msgstr "Parents may change their duty until"
 
-#: forms.py:352
+#: forms.py:360
 #, python-brace-format
 msgid ""
 "Until then, parents can switch to another duty with free spots via their "
@@ -367,43 +373,43 @@ msgstr ""
 "order page or the link in {parent_duty_url}. Withdrawing is not possible. "
 "Leave empty if only admins may change duties."
 
-#: forms.py:357
+#: forms.py:365
 msgid "Waitlist for full duties"
 msgstr "Waitlist for full duties"
 
-#: forms.py:359
+#: forms.py:367
 msgid "Off"
 msgstr "Off"
 
-#: forms.py:360
+#: forms.py:368
 msgid "Notify by e-mail, parents switch themselves"
 msgstr "Notify by e-mail, parents switch themselves"
 
-#: forms.py:361
+#: forms.py:369
 msgid "Move automatically and notify by e-mail"
 msgstr "Move automatically and notify by e-mail"
 
-#: forms.py:363
+#: forms.py:371
 msgid ""
 "Families keep their current duty and can additionally wait for a full one. "
 "When a spot becomes free, the longest waiting family is notified or moved. "
-"Works until the change deadline and the start of the event. “Notify” "
-"requires a change deadline."
+"Works until the change deadline and the start of the event. “Notify” requires"
+" a change deadline."
 msgstr ""
 "Families keep their current duty and can additionally wait for a full one. "
 "When a spot becomes free, the longest waiting family is notified or moved. "
-"Works until the change deadline and the start of the event. “Notify” "
-"requires a change deadline."
+"Works until the change deadline and the start of the event. “Notify” requires"
+" a change deadline."
 
-#: forms.py:368
+#: forms.py:376
 msgid "E-mail subject: spot free"
 msgstr "E-mail subject: spot free"
 
-#: forms.py:371
+#: forms.py:379
 msgid "E-mail text: spot free"
 msgstr "E-mail text: spot free"
 
-#: forms.py:372 forms.py:380
+#: forms.py:380 forms.py:388
 #, python-brace-format
 msgid ""
 "Available placeholders: all order placeholders such as {parent_duty} and "
@@ -412,27 +418,27 @@ msgstr ""
 "Available placeholders: all order placeholders such as {parent_duty} and "
 "{parent_duty_url}, plus {parent_duty_waitlist_slot}."
 
-#: forms.py:376
+#: forms.py:384
 msgid "E-mail subject: moved automatically"
 msgstr "E-mail subject: moved automatically"
 
-#: forms.py:379
+#: forms.py:387
 msgid "E-mail text: moved automatically"
 msgstr "E-mail text: moved automatically"
 
-#: forms.py:384
+#: forms.py:392
 msgid "New products trigger the parent duty"
 msgstr "New products trigger the parent duty"
 
-#: forms.py:385
+#: forms.py:393
 msgid "Default for products that have not been configured explicitly."
 msgstr "Default for products that have not been configured explicitly."
 
-#: forms.py:413 models.py:286
+#: forms.py:421 models.py:286
 msgid "Exempt from the parent duty"
 msgstr "Exempt from the parent duty"
 
-#: forms.py:414
+#: forms.py:422
 msgid ""
 "Orders with this voucher do not need a parent duty, even if their products "
 "normally trigger it."
@@ -440,11 +446,11 @@ msgstr ""
 "Orders with this voucher do not need a parent duty, even if their products "
 "normally trigger it."
 
-#: forms.py:420 models.py:287
+#: forms.py:428 models.py:287
 msgid "Applies to the whole order"
 msgstr "Applies to the whole order"
 
-#: forms.py:421
+#: forms.py:429
 msgid ""
 "Checked: the whole order is exempt, including all other products – e.g. a "
 "staff pass bought together with the children's tickets. Unchecked: only the "
@@ -694,7 +700,7 @@ msgstr "covered by a sibling's registration (under review)"
 msgid "exempt (voucher %(code)s)"
 msgstr "exempt (voucher %(code)s)"
 
-#: placeholders.py:55 services.py:642
+#: placeholders.py:55 services.py:670
 msgid "exempt"
 msgstr "exempt"
 
@@ -762,7 +768,7 @@ msgstr "Helper phone of the parent duty"
 msgid "Status of the parent duty"
 msgstr "Status of the parent duty"
 
-#: placeholders.py:101 services.py:640
+#: placeholders.py:101 services.py:668
 msgid "committed"
 msgstr "committed"
 
@@ -809,8 +815,7 @@ msgstr "Reminder: your parent duty at {event}"
 msgid ""
 "Hello,\n"
 "\n"
-"{event} is coming up soon – thank you for lending a hand! This is your "
-"parent duty:\n"
+"{event} is coming up soon – thank you for lending a hand! This is your parent duty:\n"
 "\n"
 "{parent_duty}\n"
 "{parent_duty_description}\n"
@@ -825,8 +830,7 @@ msgid ""
 msgstr ""
 "Hello,\n"
 "\n"
-"{event} is coming up soon – thank you for lending a hand! This is your "
-"parent duty:\n"
+"{event} is coming up soon – thank you for lending a hand! This is your parent duty:\n"
 "\n"
 "{parent_duty}\n"
 "{parent_duty_description}\n"
@@ -883,19 +887,23 @@ msgstr "Family order code"
 msgid "Number of duties"
 msgstr "Number of duties"
 
-#: services.py:636
+#: services.py:327
+msgid "All parent duties were already taken at the time of registration."
+msgstr "All parent duties were already taken at the time of registration."
+
+#: services.py:664
 msgid "under review"
 msgstr "under review"
 
-#: services.py:638
+#: services.py:666
 msgid "canceled"
 msgstr "canceled"
 
-#: services.py:641
+#: services.py:669
 msgid "covered by sibling"
 msgstr "covered by sibling"
 
-#: services.py:643
+#: services.py:671
 msgid "cannot help"
 msgstr "cannot help"
 
@@ -961,12 +969,12 @@ msgstr "Settings"
 #: templates/pretix_parentduties/categories.html:6
 msgid ""
 "Categories group the duties in the checkout, e.g. “Set-up”, “Cake” or “Tear-"
-"down”. The order here is the order in the checkout; duties without a "
-"category come last."
+"down”. The order here is the order in the checkout; duties without a category"
+" come last."
 msgstr ""
 "Categories group the duties in the checkout, e.g. “Set-up”, “Cake” or “Tear-"
-"down”. The order here is the order in the checkout; duties without a "
-"category come last."
+"down”. The order here is the order in the checkout; duties without a category"
+" come last."
 
 #: templates/pretix_parentduties/categories.html:14
 #: templates/pretix_parentduties/category_form.html:4
@@ -974,7 +982,7 @@ msgid "Create a new category"
 msgstr "Create a new category"
 
 #: templates/pretix_parentduties/categories.html:26
-#: templates/pretix_parentduties/fragment_slots.html:20
+#: templates/pretix_parentduties/fragment_slots.html:21
 msgid "Duties"
 msgstr "Duties"
 
@@ -1032,21 +1040,31 @@ msgstr ""
 "A parent duty is already registered for your family – thank you! You don't "
 "need to do anything else for this registration."
 
-#: templates/pretix_parentduties/checkout_step.html:44
+#: templates/pretix_parentduties/checkout_step.html:20
+msgid ""
+"All parent duties are already taken – thank you to all families who signed "
+"up! You can still complete your registration: choose “All duties are already "
+"taken” below and we will get in touch if we need help after all."
+msgstr ""
+"All parent duties are already taken – thank you to all families who signed "
+"up! You can still complete your registration: choose “All duties are already "
+"taken” below and we will get in touch if we need help after all."
+
+#: templates/pretix_parentduties/checkout_step.html:53
 msgid "Alternatives"
 msgstr "Alternatives"
 
-#: templates/pretix_parentduties/checkout_step.html:57
-#: templates/pretix_parentduties/fragment_slots.html:76
+#: templates/pretix_parentduties/checkout_step.html:70
+#: templates/pretix_parentduties/fragment_slots.html:77
 msgctxt "checkbox"
 msgid "Select"
 msgstr "Select"
 
-#: templates/pretix_parentduties/checkout_step.html:79
+#: templates/pretix_parentduties/checkout_step.html:92
 msgid "Go back"
 msgstr "Go back"
 
-#: templates/pretix_parentduties/checkout_step.html:82
+#: templates/pretix_parentduties/checkout_step.html:95
 msgid "Continue"
 msgstr "Continue"
 
@@ -1073,10 +1091,18 @@ msgid "Unfortunately we cannot take on a duty."
 msgstr "Unfortunately we cannot take on a duty."
 
 #: templates/pretix_parentduties/confirm_content.html:26
+msgid ""
+"All parent duties are already taken. We will get in touch if we need help "
+"after all."
+msgstr ""
+"All parent duties are already taken. We will get in touch if we need help "
+"after all."
+
+#: templates/pretix_parentduties/confirm_content.html:28
 msgid "You will decide later."
 msgstr "You will decide later."
 
-#: templates/pretix_parentduties/confirm_content.html:32
+#: templates/pretix_parentduties/confirm_content.html:34
 msgid "We commit to taking on the chosen duty."
 msgstr "We commit to taking on the chosen duty."
 
@@ -1142,36 +1168,44 @@ msgid_plural "%(n)s slots still empty"
 msgstr[0] "%(n)s slot still empty"
 msgstr[1] "%(n)s slots still empty"
 
-#: templates/pretix_parentduties/fragment_slots.html:18
+#: templates/pretix_parentduties/fragment_slots.html:19
 msgid "Other duties"
 msgstr "Other duties"
 
-#: templates/pretix_parentduties/fragment_slots.html:35
+#: templates/pretix_parentduties/fragment_slots.html:36
 #, python-format
 msgid "%(free)s spot left"
 msgid_plural "%(free)s spots left"
 msgstr[0] "%(free)s spot left"
 msgstr[1] "%(free)s spots left"
 
-#: templates/pretix_parentduties/fragment_slots.html:54
+#: templates/pretix_parentduties/fragment_slots.html:55
 msgid "Your duty"
 msgstr "Your duty"
 
-#: templates/pretix_parentduties/fragment_slots.html:59
+#: templates/pretix_parentduties/fragment_slots.html:60
 msgid "FULLY BOOKED"
 msgstr "FULLY BOOKED"
 
-#: templates/pretix_parentduties/fragment_slots.html:85
+#: templates/pretix_parentduties/fragment_slots.html:86
 msgid "There are currently no duties available."
 msgstr "There are currently no duties available."
 
-#: templates/pretix_parentduties/fragment_slots.html:89
+#: templates/pretix_parentduties/fragment_slots.html:91
 msgid ""
-"Fully booked duty? Tick “Waitlist” – you keep the duty you choose now, and "
-"we will let you know when a spot becomes free."
+"Tick “Waitlist” for the duties you could take on – we will let you know when "
+"a spot becomes free."
 msgstr ""
-"Fully booked duty? Tick “Waitlist” – you keep the duty you choose now, and "
-"we will let you know when a spot becomes free."
+"Tick “Waitlist” for the duties you could take on – we will let you know when "
+"a spot becomes free."
+
+#: templates/pretix_parentduties/fragment_slots.html:93
+msgid ""
+"Fully booked duty? Tick “Waitlist” – you keep the duty you choose now, and we"
+" will let you know when a spot becomes free."
+msgstr ""
+"Fully booked duty? Tick “Waitlist” – you keep the duty you choose now, and we"
+" will let you know when a spot becomes free."
 
 #: templates/pretix_parentduties/items.html:6
 msgid ""
@@ -1411,11 +1445,11 @@ msgstr "The waitlist is turned off. You can turn it on in the settings."
 
 #: templates/pretix_parentduties/waitlist.html:12
 msgid ""
-"The waitlist is currently not being processed (deadline passed, event "
-"started or checkout step not live)."
+"The waitlist is currently not being processed (deadline passed, event started"
+" or checkout step not live)."
 msgstr ""
-"The waitlist is currently not being processed (deadline passed, event "
-"started or checkout step not live)."
+"The waitlist is currently not being processed (deadline passed, event started"
+" or checkout step not live)."
 
 #: templates/pretix_parentduties/waitlist.html:21
 msgid "All states"

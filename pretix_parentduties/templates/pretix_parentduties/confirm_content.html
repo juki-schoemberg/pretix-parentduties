@@ -22,6 +22,8 @@
             <p>{% blocktrans trimmed with code=data.sibling_code %}Covered by the registration of a sibling ({{ code }}).{% endblocktrans %}</p>
         {% elif choice == "cannot_help" %}
             <p>{% trans "Unfortunately we cannot take on a duty." %}</p>
+        {% elif choice == "all_full" %}
+            <p>{% trans "All parent duties are already taken. We will get in touch if we need help after all." %}</p>
         {% elif choice == "skip" %}
             <p>{% trans "You will decide later." %}</p>
         {% endif %}

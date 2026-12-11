@@ -143,6 +143,67 @@ def test_slot_fills_up_before_confirm(shop, item, slot, slot2):
     assert final_path(r).endswith("/checkout/parentduties/")
 
 
+def _fill_up(event, item, *slots):
+    from pretix_parentduties.services import create_signups_for_order
+    for sl in slots:
+        sl.capacity = 1
+        sl.save()
+        create_signups_for_order(make_order(event, item, email=f"full{sl.pk}@y.de"),
+                                 {"choice": "slot", "slots": [sl.pk]})
+
+
+def test_all_full_offers_way_through(shop, item, slot, slot2):
+    c = Client()
+    html = fill_cart(c, shop, item).content.decode()
+    assert 'value="all_full"' not in html  # there are free duties
+
+    _fill_up(shop, item, slot, slot2)
+    html = c.get(step_url(shop)).content.decode()
+    assert "parentduties-all-full" in html
+    # the option is offered and preselected
+    assert re.search(r'value="all_full"\s+checked', html)
+
+    r = c.post(step_url(shop), {"parentduties-duty": "all_full"}, follow=True)
+    assert final_path(r).endswith("/checkout/confirm/")
+    assert "All parent duties are already taken" in r.content.decode()
+    # no commitment checkbox: there is nothing to commit to
+    assert 'name="parentduties_commit"' not in r.content.decode()
+    confirm(c, shop, commit=False)
+    order = Order.objects.get(event=shop, email="familie@example.org")
+    s = order.parentduty_signups.get()
+    assert s.kind == DutySignup.KIND_SLOT and s.slot is None
+    assert s.status == DutySignup.STATUS_NEEDS_REVIEW
+    assert "already taken" in s.note
+
+
+def test_all_full_not_accepted_while_duties_are_free(shop, item, slot):
+    c = Client()
+    fill_cart(c, shop, item)
+    r = c.post(step_url(shop), {"parentduties-duty": "all_full"})
+    assert r.status_code == 200
+    assert not Order.objects.filter(event=shop).exists()
+
+
+def test_all_full_with_waitlist(shop, item, slot, slot2):
+    shop.settings.parentduties_waitlist_mode = "auto"
+    _fill_up(shop, item, slot, slot2)
+    c = Client()
+    fill_cart(c, shop, item)
+    r = c.post(step_url(shop), {"parentduties-duty": "all_full", "parentduties-waitlist": [str(slot.pk)]},
+               follow=True)
+    assert final_path(r).endswith("/checkout/confirm/")
+    confirm(c, shop, commit=False)
+    s = Order.objects.get(event=shop, email="familie@example.org").parentduty_signups.get()
+    assert [e.slot for e in s.waitlist_entries.all()] == [slot]
+
+    # a spot becomes free: the family is moved into it automatically
+    from pretix_parentduties.services import cancel_order_signups
+    other = DutySignup.objects.get(slot=slot, status=DutySignup.STATUS_ACTIVE)
+    cancel_order_signups(other.order)
+    s.refresh_from_db()
+    assert s.slot == slot and s.status == DutySignup.STATUS_ACTIVE
+
+
 def test_sibling_code_and_validation(shop, item, slot):
     c = Client()
     fill_cart(c, shop, item)

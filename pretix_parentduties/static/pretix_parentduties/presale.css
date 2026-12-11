@@ -67,3 +67,9 @@
 .parentduties-helper .form-horizontal {
     margin-top: 10px;
 }
+
+/* hint below an alternative, e.g. "All duties are already taken" */
+.parentduties-alt .parentduties-alt-help {
+    margin: 0 0 4px;
+    font-weight: normal;
+}
