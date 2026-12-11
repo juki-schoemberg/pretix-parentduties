@@ -1,6 +1,6 @@
 [project]
 name = "pretix-parentduties"
-version = "0.5.1"
+version = "0.6.0"
 description = "pretix plugin: parent duty sign-up during checkout"
 readme = "README.md"
 authors = [{ name = "JuKi Schömberg e.V." }]
