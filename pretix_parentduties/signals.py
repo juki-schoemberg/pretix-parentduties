@@ -61,7 +61,7 @@ def register_permissions(sender, **kwargs):
 
 
 # ------------------------------------------------------------- stylesheets
-# pretix' Content-Security-Policy only allows stylesheets from the static domain.
+# pretix' Content-Security-Policy only allows stylesheets and scripts from the static domain.
 
 def _stylesheet(name):
     from django.templatetags.static import static
@@ -69,9 +69,15 @@ def _stylesheet(name):
     return format_html('<link rel="stylesheet" type="text/css" href="{}">', static(f"pretix_parentduties/{name}"))
 
 
+def _script(name):
+    from django.templatetags.static import static
+    from django.utils.html import format_html
+    return format_html('<script type="text/javascript" src="{}" defer></script>', static(f"pretix_parentduties/{name}"))
+
+
 @receiver(presale_html_head, dispatch_uid=f"{DUID}_presale_css")
 def presale_css(sender, request=None, **kwargs):
-    return _stylesheet("presale.css")
+    return _stylesheet("presale.css") + _script("presale.js")
 
 
 @receiver(control_html_head, dispatch_uid=f"{DUID}_control_css")

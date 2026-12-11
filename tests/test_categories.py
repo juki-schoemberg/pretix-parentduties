@@ -208,3 +208,4 @@ def test_placeholder_category(event, item, setup):
 def test_presale_css_included(event):
     html = Client().get(f"/{event.organizer.slug}/{event.slug}/").content.decode()
     assert "pretix_parentduties/presale.css" in html
+    assert "pretix_parentduties/presale.js" in html

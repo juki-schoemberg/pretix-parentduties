@@ -156,7 +156,14 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
         offered = {v for v, _label in self.form.alternatives}
         ctx["offer_sibling"] = CHOICE_SIBLING in offered
         ctx["offer_cannot_help"] = CHOICE_CANNOT_HELP in offered
+        ctx["step_required"] = bool(self.request.event.settings.parentduties_required)
+        ctx["reason_required"] = bool(self.request.event.settings.parentduties_cannot_help_reason_required)
         help_texts = {
+            CHOICE_SIBLING: _(
+                "We normally recognise siblings automatically by the email address. This option is only "
+                "meant for families who ordered with a different email address than for the other "
+                "registration: please enter the order code of the sibling's registration."
+            ),
             CHOICE_ALL_FULL: _(
                 "You can still complete your registration. We have made a note of your family and will get "
                 "in touch if we need help after all."

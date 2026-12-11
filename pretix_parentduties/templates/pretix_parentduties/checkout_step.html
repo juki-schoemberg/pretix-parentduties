@@ -3,7 +3,7 @@
 {% load bootstrap3 %}
 {% load rich_text %}
 {% block inner %}
-    <h3>{{ title }}</h3>
+    <h3>{{ title }}{% if not family_known and step_required %} <i class="label-required">{% trans "required" context "form" %}</i>{% endif %}</h3>
     <form method="post" class="parentduties-step">
         {% csrf_token %}
         {% if family_known %}
@@ -59,6 +59,12 @@
                                     {% if alt.help %}
                                         <p class="parentduties-alt-help" id="ppd-alt-{{ alt.value }}-help">{{ alt.help }}</p>
                                     {% endif %}
+                                    {# details right below the option, shown only while it is selected (presale.css/.js) #}
+                                    {% if alt.value == "sibling" and offer_sibling %}
+                                        {% include "pretix_parentduties/fragment_subfield.html" with field=form.sibling_code required=True %}
+                                    {% elif alt.value == "cannot_help" and offer_cannot_help %}
+                                        {% include "pretix_parentduties/fragment_subfield.html" with field=form.reason required=reason_required %}
+                                    {% endif %}
                                 </div>
                                 <div class="col-md-2 col-sm-3 col-xs-6 availability-box available">
                                     <label class="btn btn-default btn-checkbox">
@@ -71,16 +77,6 @@
                                     </label>
                                 </div>
                                 <div class="clearfix"></div>
-                                {% if alt.value == "sibling" and offer_sibling %}
-                                    {# shown only while this option is selected (CSS :has, see presale.css) #}
-                                    <div class="col-xs-12 parentduties-alt-detail form-horizontal">
-                                        {% bootstrap_field form.sibling_code layout="checkout" %}
-                                    </div>
-                                {% elif alt.value == "cannot_help" and offer_cannot_help %}
-                                    <div class="col-xs-12 parentduties-alt-detail form-horizontal">
-                                        {% bootstrap_field form.reason layout="checkout" %}
-                                    </div>
-                                {% endif %}
                             </article>
                         {% endfor %}
                     </section>

@@ -258,6 +258,13 @@ def test_sibling_code_field_sits_in_sibling_option(shop, item, slot):
     article = re.search(r'<article[^>]*id="ppd-alt-sibling".*?</article>', html, re.S).group(0)
     assert 'name="parentduties-sibling_code"' in article
     assert html.count('name="parentduties-sibling_code"') == 1
+    # hint: matching by e-mail is the normal case, the code only for different addresses
+    assert "recognise siblings automatically by the email address" in article
+    # sub-field right below the option's hint, in the same column - nothing in between
+    column = re.search(r'<div class="col-md-10[^"]*">(.*?)</div>\s*<div class="col-md-2', article, re.S).group(1)
+    assert re.search(r'parentduties-alt-help.*?</p>\s*<div class="parentduties-alt-detail parentduties-subfield',
+                     column, re.S)
+    assert 'name="parentduties-sibling_code"' in column
     # without the sibling option there is no code field at all
     shop.settings.parentduties_sibling_code = False
     html = c.get(step_url(shop)).content.decode()
@@ -280,6 +287,8 @@ def test_required_markers_and_helper_section(shop, item, slot):
     assert "label-required" not in _label_of(html, "helper_phone")
     assert "label-required" in _label_of(html, "sibling_code")
     assert "label-required" in _label_of(html, "reason")
+    # the choice itself is required: marker next to the step title
+    assert re.search(r'<h3>Parent duty <i class="label-required">required</i></h3>', html)
     # helper fields are a section with a heading, not a panel; reason sits in its option
     section = re.search(r'<section class="item-category parentduties-helper".*?</section>', html, re.S).group(0)
     assert 'name="parentduties-helper_name"' in section and "panel" not in section
@@ -291,5 +300,24 @@ def test_required_markers_and_helper_section(shop, item, slot):
         assert " required" not in tag
 
     shop.settings.parentduties_cannot_help_reason_required = False
+    shop.settings.parentduties_required = False
     html = c.get(step_url(shop)).content.decode()
     assert "label-required" not in _label_of(html, "reason")
+    assert "<h3>Parent duty</h3>" in html
+
+
+def test_required_marker_in_german(shop, item, slot):
+    shop.settings.locale = "de"
+    shop.settings.locales = ["de"]
+    c = Client()
+    html = fill_cart(c, shop, item).content.decode()
+    assert 'erforderlich</i>' in _label_of(html, "sibling_code")
+    assert "Normalerweise" in html or "normalerweise" in html
+
+
+def test_sibling_code_errors_shown_at_field(shop, item, slot):
+    c = Client()
+    fill_cart(c, shop, item)
+    html = c.post(step_url(shop), {"parentduties-duty": "sibling"}).content.decode()
+    sub = re.search(r'<div class="parentduties-alt-detail parentduties-subfield[^"]*has-error".*?</div>', html, re.S)
+    assert sub and "Please enter the order code" in sub.group(0)

@@ -66,9 +66,10 @@ class DutyChoiceForm(forms.Form):
             label=_("Order code of the sibling's registration"),
             help_text=_("You can find it in the confirmation email of the other registration."),
             required=False, max_length=190,
+            widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}),
         )
         self.fields["reason"] = forms.CharField(
-            label=_("Reason"), required=False, widget=forms.Textarea(attrs={"rows": 2}),
+            label=_("Reason"), required=False, widget=forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
         )
         if s.parentduties_ask_name != conf.ASK_OFF:
             self.fields["helper_name"] = forms.CharField(
