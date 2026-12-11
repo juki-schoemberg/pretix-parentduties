@@ -19,10 +19,16 @@ The full concept (German) is in [`docs/KONZEPT.md`](docs/KONZEPT.md).
   products in pretix. The checkout shows them in exactly this order, grouped
   by category, styled like pretix' product list.
 - **Checkout step** after the questions and before payment. Full slots are
-  visible but disabled. Optional: several duties per family, “we cannot help”
-  (with or without reason), “decide later”, helper name / phone (off,
-  optional or required), commitment checkbox on the confirmation page.
-  Works in the pretix widget as well.
+  visible but disabled; optionally they are sorted to the end (“Show fully
+  booked duties at the end”). Optional: several duties per family, “we cannot
+  help” (with or without reason), “decide later”, helper name / phone (off,
+  optional or required; the phone is prefilled from “Your information”),
+  commitment checkbox on the confirmation page. Required fields are marked
+  like on pretix' own pages. Works in the pretix widget as well.
+- **All duties taken:** if no offered duty has a free spot, the step says so
+  and offers (preselected) “All duties are already taken”. The order goes
+  through and lands in the review list as an open duty with a note; with the
+  waitlist on, families can additionally wait for a full duty.
 - **Per product switch** “triggers the parent duty”, both on the product page
   and as an overview in the plugin. Default for new products: off.
 - **Vouchers that exempt from the parent duty:** checkbox “Exempt from the
@@ -33,7 +39,9 @@ The full concept (German) is in [`docs/KONZEPT.md`](docs/KONZEPT.md).
   Later orders of the family are exempt too if they enter the exempt order's
   code as sibling reference (no automatic e-mail match for these).
 - **One duty per family:** automatic match by normalized e-mail address,
-  fallback via the order code of a sibling (followed to the root). Unknown
+  fallback via the order code of a sibling (followed to the root) – the
+  checkout explains that the code is only needed for a different e-mail
+  address and shows the field only while that option is selected. Unknown
   codes never block the checkout – they land in the review list.
 - **Lifecycle:** cancel / expire frees the spot and sends dependent sibling
   signups to review; reactivation checks capacity; split orders are covered by
