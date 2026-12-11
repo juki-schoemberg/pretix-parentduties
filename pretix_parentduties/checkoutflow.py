@@ -149,7 +149,9 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
             slot.full = slot.is_full()
             slot.waitlisted = str(slot.pk) in waitlisted
         # [(category or None, slots)] in the order defined in the backend
-        ctx["slot_groups"] = group_by_category(self.slots)
+        ctx["slot_groups"] = group_by_category(
+            self.slots, full_last=bool(self.request.event.settings.parentduties_full_last),
+        )
         ctx["has_categories"] = any(cat is not None for cat, _slots in ctx["slot_groups"])
         offered = {v for v, _label in self.form.alternatives}
         ctx["offer_sibling"] = CHOICE_SIBLING in offered

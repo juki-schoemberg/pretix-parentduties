@@ -136,13 +136,28 @@ def ordered_slots(qs):
     return sorted(qs.select_related("category"), key=lambda s: s.sort_key)
 
 
-def group_by_category(slots):
-    """``[(category or None, [slots])]`` in display order; uncategorized slots last."""
+def _slot_full(slot):
+    # views may set ``full`` themselves (e.g. the family's own slot never counts as full)
+    full = getattr(slot, "full", None)
+    return slot.is_full() if full is None else bool(full)
+
+
+def group_by_category(slots, full_last=False):
+    """``[(category or None, [slots])]`` in display order; uncategorized slots last.
+
+    With ``full_last`` (setting "Fully booked duties at the end"), fully booked slots move to
+    the end of their category and categories without any free slot move behind all others,
+    so the duties that still need families come first. Otherwise the order is unchanged.
+    """
     groups = []
     for slot in sorted(slots, key=lambda s: s.sort_key):
         if not groups or groups[-1][0] != slot.category:
             groups.append((slot.category, []))
         groups[-1][1].append(slot)
+    if full_last:
+        # sorted() is stable: the configured order is kept within "free" and "full"
+        groups = [(cat, sorted(group, key=_slot_full)) for cat, group in groups]
+        groups.sort(key=lambda g: all(_slot_full(s) for s in g[1]))
     return groups
 
 

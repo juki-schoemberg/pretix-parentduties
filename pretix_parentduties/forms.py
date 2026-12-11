@@ -342,6 +342,12 @@ class ParentDutySettingsForm(SettingsForm):
         label=_("Sibling fallback via order code"), required=False,
         help_text=_("Families with different email addresses can refer to the registration of a sibling."),
     )
+    parentduties_full_last = forms.BooleanField(
+        label=_("Show fully booked duties at the end"), required=False,
+        help_text=_("Duties with free spots come first, so families see right away where help is still needed. "
+                    "Within a category, the order defined here is kept; categories without free spots move "
+                    "to the end."),
+    )
     parentduties_allow_multiple = forms.BooleanField(
         label=_("Allow several duties per family"), required=False,
     )

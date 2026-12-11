@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pretix-parentduties\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 16:18+0000\n"
+"POT-Creation-Date: 2026-12-11 16:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: JuKi Schömberg e.V.\n"
 "Language-Team: German\n"
@@ -48,7 +48,7 @@ msgstr ""
 "Bei euren Angaben hat etwas nicht gepasst. Bitte schaut euch die Hinweise "
 "unten an."
 
-#: checkoutflow.py:159
+#: checkoutflow.py:161
 msgid ""
 "You can still complete your registration. We have made a note of your family "
 "and will get in touch if we need help after all."
@@ -71,12 +71,12 @@ msgstr ""
 "euch bitte einen Dienst aus, den eure Familie übernimmt – das dauert nur eine"
 " Minute und ist pro Familie nur einmal nötig."
 
-#: conf.py:44
+#: conf.py:46
 #, python-brace-format
 msgid "Your parent duty has changed: {parent_duty_name}"
 msgstr "Euer Elterndienst hat sich geändert: {parent_duty_name}"
 
-#: conf.py:49
+#: conf.py:51
 #, python-brace-format
 msgid ""
 "Hello,\n"
@@ -103,12 +103,12 @@ msgstr ""
 "Danke, dass ihr mit anpackt!\n"
 "{event}"
 
-#: conf.py:61
+#: conf.py:63
 #, python-brace-format
 msgid "A spot is free: {parent_duty_waitlist_slot}"
 msgstr "Ein Platz ist frei: {parent_duty_waitlist_slot}"
 
-#: conf.py:66
+#: conf.py:68
 #, python-brace-format
 msgid ""
 "Hello,\n"
@@ -179,7 +179,7 @@ msgstr "Bitte wählt einen Dienst aus."
 #: forms.py:62 signals.py:270
 #: templates/pretix_parentduties/fragment_slots.html:66
 #: templates/pretix_parentduties/order_duty.html:44
-#: templates/pretix_parentduties/settings.html:29
+#: templates/pretix_parentduties/settings.html:30
 #: templates/pretix_parentduties/slots.html:37
 #: templates/pretix_parentduties/waitlist.html:3
 msgid "Waitlist"
@@ -346,30 +346,44 @@ msgstr ""
 " Geschwisterkinds verweisen."
 
 #: forms.py:346
+msgid "Show fully booked duties at the end"
+msgstr "Ausgebuchte Elterndienste ans Ende sortieren"
+
+#: forms.py:347
+msgid ""
+"Duties with free spots come first, so families see right away where help is "
+"still needed. Within a category, the order defined here is kept; categories "
+"without free spots move to the end."
+msgstr ""
+"Dienste mit freien Plätzen stehen oben, so sehen Familien sofort, wo noch "
+"Hilfe gebraucht wird. Innerhalb einer Kategorie bleibt die hier festgelegte "
+"Reihenfolge erhalten; Kategorien ohne freie Plätze rutschen ans Ende."
+
+#: forms.py:352
 msgid "Allow several duties per family"
 msgstr "Mehrere Dienste pro Familie erlauben"
 
-#: forms.py:349
+#: forms.py:355
 msgid "Maximum number of duties per family"
 msgstr "Höchstzahl Dienste pro Familie"
 
-#: forms.py:352
+#: forms.py:358
 msgid "Ask for the name of the helping person"
 msgstr "Name der helfenden Person abfragen"
 
-#: forms.py:354
+#: forms.py:360
 msgid "Ask for a phone number"
 msgstr "Telefonnummer abfragen"
 
-#: forms.py:356
+#: forms.py:362
 msgid "Commitment checkbox on the confirmation page"
 msgstr "Verpflichtungs-Checkbox auf der Bestätigungsseite"
 
-#: forms.py:359
+#: forms.py:365
 msgid "Parents may change their duty until"
 msgstr "Eltern dürfen ihren Dienst selbst ändern bis"
 
-#: forms.py:360
+#: forms.py:366
 #, python-brace-format
 msgid ""
 "Until then, parents can switch to another duty with free spots via their "
@@ -381,23 +395,23 @@ msgstr ""
 "Zurückziehen ist nicht möglich. Leer lassen, wenn nur Admins Dienste ändern "
 "dürfen."
 
-#: forms.py:365
+#: forms.py:371
 msgid "Waitlist for full duties"
 msgstr "Warteliste für volle Dienste"
 
-#: forms.py:367
+#: forms.py:373
 msgid "Off"
 msgstr "Aus"
 
-#: forms.py:368
+#: forms.py:374
 msgid "Notify by e-mail, parents switch themselves"
 msgstr "Per E-Mail benachrichtigen, Eltern wechseln selbst"
 
-#: forms.py:369
+#: forms.py:375
 msgid "Move automatically and notify by e-mail"
 msgstr "Automatisch verschieben und per E-Mail benachrichtigen"
 
-#: forms.py:371
+#: forms.py:377
 msgid ""
 "Families keep their current duty and can additionally wait for a full one. "
 "When a spot becomes free, the longest waiting family is notified or moved. "
@@ -409,15 +423,15 @@ msgstr ""
 "oder verschoben. Gilt bis zur Änderungsfrist und bis zum Beginn der "
 "Veranstaltung. „Benachrichtigen“ braucht eine Änderungsfrist."
 
-#: forms.py:376
+#: forms.py:382
 msgid "E-mail subject: spot free"
 msgstr "E-Mail-Betreff: Platz frei"
 
-#: forms.py:379
+#: forms.py:385
 msgid "E-mail text: spot free"
 msgstr "E-Mail-Text: Platz frei"
 
-#: forms.py:380 forms.py:388
+#: forms.py:386 forms.py:394
 #, python-brace-format
 msgid ""
 "Available placeholders: all order placeholders such as {parent_duty} and "
@@ -426,27 +440,27 @@ msgstr ""
 "Verfügbare Platzhalter: alle Bestell-Platzhalter wie {parent_duty} und "
 "{parent_duty_url}, dazu {parent_duty_waitlist_slot}."
 
-#: forms.py:384
+#: forms.py:390
 msgid "E-mail subject: moved automatically"
 msgstr "E-Mail-Betreff: automatisch verschoben"
 
-#: forms.py:387
+#: forms.py:393
 msgid "E-mail text: moved automatically"
 msgstr "E-Mail-Text: automatisch verschoben"
 
-#: forms.py:392
+#: forms.py:398
 msgid "New products trigger the parent duty"
 msgstr "Neue Produkte lösen Pflicht aus"
 
-#: forms.py:393
+#: forms.py:399
 msgid "Default for products that have not been configured explicitly."
 msgstr "Standard für Produkte, die nicht ausdrücklich eingestellt sind."
 
-#: forms.py:421 models.py:286
+#: forms.py:427 models.py:286
 msgid "Exempt from the parent duty"
 msgstr "Vom Elterndienst befreien"
 
-#: forms.py:422
+#: forms.py:428
 msgid ""
 "Orders with this voucher do not need a parent duty, even if their products "
 "normally trigger it."
@@ -454,11 +468,11 @@ msgstr ""
 "Bestellungen mit diesem Gutschein brauchen keinen Elterndienst, auch wenn "
 "ihre Produkte ihn sonst auslösen."
 
-#: forms.py:428 models.py:287
+#: forms.py:434 models.py:287
 msgid "Applies to the whole order"
 msgstr "Gilt für die ganze Bestellung"
 
-#: forms.py:429
+#: forms.py:435
 msgid ""
 "Checked: the whole order is exempt, including all other products – e.g. a "
 "staff pass bought together with the children's tickets. Unchecked: only the "
@@ -711,7 +725,7 @@ msgstr "über eine Geschwister-Anmeldung abgedeckt (in Klärung)"
 msgid "exempt (voucher %(code)s)"
 msgstr "befreit (Gutschein %(code)s)"
 
-#: placeholders.py:55 services.py:670
+#: placeholders.py:55 services.py:685
 msgid "exempt"
 msgstr "befreit"
 
@@ -779,7 +793,7 @@ msgstr "Telefon der helfenden Person"
 msgid "Status of the parent duty"
 msgstr "Status des Elterndienstes"
 
-#: placeholders.py:101 services.py:668
+#: placeholders.py:101 services.py:683
 msgid "committed"
 msgstr "zugesagt"
 
@@ -898,23 +912,23 @@ msgstr "Familien-Bestellcode"
 msgid "Number of duties"
 msgstr "Anzahl Dienste"
 
-#: services.py:327
+#: services.py:342
 msgid "All parent duties were already taken at the time of registration."
 msgstr "Bei der Anmeldung waren alle Elterndienste bereits vergeben."
 
-#: services.py:664
+#: services.py:679
 msgid "under review"
 msgstr "in Klärung"
 
-#: services.py:666
+#: services.py:681
 msgid "canceled"
 msgstr "storniert"
 
-#: services.py:669
+#: services.py:684
 msgid "covered by sibling"
 msgstr "über Geschwister abgedeckt"
 
-#: services.py:671
+#: services.py:686
 msgid "cannot help"
 msgstr "kann nicht"
 
@@ -949,7 +963,7 @@ msgid "Signups"
 msgstr "Zusagen"
 
 #: signals.py:272 templates/pretix_parentduties/items.html:3
-#: templates/pretix_parentduties/settings.html:37
+#: templates/pretix_parentduties/settings.html:38
 msgid "Products"
 msgstr "Produkte"
 
@@ -1039,7 +1053,7 @@ msgstr "Stornieren"
 
 #: templates/pretix_parentduties/category_form.html:15
 #: templates/pretix_parentduties/items.html:30
-#: templates/pretix_parentduties/settings.html:41
+#: templates/pretix_parentduties/settings.html:42
 #: templates/pretix_parentduties/slot_form.html:23
 msgid "Save"
 msgstr "Speichern"
@@ -1306,15 +1320,15 @@ msgstr "Dienst ansehen oder ändern"
 msgid "Checkout step"
 msgstr "Checkout-Schritt"
 
-#: templates/pretix_parentduties/settings.html:18
+#: templates/pretix_parentduties/settings.html:19
 msgid "Options for families"
 msgstr "Optionen für Familien"
 
-#: templates/pretix_parentduties/settings.html:48
+#: templates/pretix_parentduties/settings.html:49
 msgid "Reminder e-mail"
 msgstr "Erinnerungs-E-Mail"
 
-#: templates/pretix_parentduties/settings.html:50
+#: templates/pretix_parentduties/settings.html:51
 msgid ""
 "Creates a ready-made scheduled e-mail in “Send out emails” for all orders "
 "with products that trigger the parent duty. It contains the duty, its "
@@ -1326,11 +1340,11 @@ msgstr ""
 "Dienst, seine Beschreibung und den Link zur Dienst-Seite. Text und Zeitpunkt "
 "könnt ihr danach anpassen."
 
-#: templates/pretix_parentduties/settings.html:57
+#: templates/pretix_parentduties/settings.html:58
 msgid "Days before the event"
 msgstr "Tage vor der Veranstaltung"
 
-#: templates/pretix_parentduties/settings.html:60
+#: templates/pretix_parentduties/settings.html:61
 msgid "Create reminder e-mail"
 msgstr "Erinnerungs-E-Mail anlegen"
 
