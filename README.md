@@ -128,7 +128,10 @@ no API token stored in the repo). To cut a release:
 
 1. Bump the version in `pyproject.toml` **and** `pretix_parentduties/__init__.py`
    and commit.
-2. Create and publish a GitHub Release (tag it, e.g. `v0.4.0`). Publishing
+2. Once that commit is on `main`, create and publish a GitHub Release from `main`
+   with the tag `v<version>` (e.g. `v0.6.1`). The workflow stops if the tag
+   does not match the version in both files. A version that is already on
+   PyPI can never be uploaded again: then bump the version once more. Publishing
    the release triggers the workflow, which compiles the translations, builds
    the sdist/wheel and uploads them to PyPI via the `pypi` environment.
 

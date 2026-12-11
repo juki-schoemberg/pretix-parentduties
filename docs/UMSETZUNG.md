@@ -1,6 +1,6 @@
 # Umsetzungsstand
 
-Stand: 11.12.2026, Version 0.6.0, getestet gegen pretix 2026.10.1 (Python 3.13).
+Stand: 11.12.2026, Version 0.6.1, getestet gegen pretix 2026.10.1 (Python 3.13).
 
 ## Fertig (Ausbaustufe 1 / MVP)
 
