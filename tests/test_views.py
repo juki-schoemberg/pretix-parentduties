@@ -1,3 +1,4 @@
+import re
 """Smoke tests for the backend pages."""
 import pytest
 from django.test import Client
@@ -147,3 +148,13 @@ def test_reminder_rule(admin_client, event, item, donation, slot):
 def test_reminder_without_products(admin_client, event, donation):
     r = admin_client.post(url(event, "settings/reminder"), {"days": "7"})
     assert r.status_code == 302 and r["Location"].endswith("/parentduties/settings/")
+
+
+def test_edit_slot_keeps_date_and_time(admin_client, event, slot):
+    """Native date/time pickers need ISO values – a localized date would show up empty."""
+    admin_client.cookies["pretix_language"] = "de"
+    event.settings.locale = "de"
+    html = admin_client.get(url(event, f"slots/{slot.pk}/")).content.decode()
+    assert re.search(r'<input[^>]*type="date"[^>]*value="2027-07-12"', html) or \
+        re.search(r'<input[^>]*value="2027-07-12"[^>]*type="date"', html)
+    assert 'value="14:00"' in html and 'value="16:00"' in html

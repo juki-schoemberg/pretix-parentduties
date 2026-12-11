@@ -218,10 +218,13 @@ class DutySlotForm(I18nModelForm):
         fields = [
             "name", "description", "date", "time_from", "time_to", "capacity", "active",
         ]
+        # Native date/time pickers only accept ISO values ("2027-07-12", "14:00"). Without a fixed
+        # format Django renders the localized value ("12.07.2027"), which the browser discards –
+        # the field then appears empty when editing a slot.
         widgets = {
-            "date": forms.DateInput(attrs={"type": "date"}),
-            "time_from": forms.TimeInput(attrs={"type": "time"}),
-            "time_to": forms.TimeInput(attrs={"type": "time"}),
+            "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "time_from": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+            "time_to": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
         }
 
     def __init__(self, *args, **kwargs):
