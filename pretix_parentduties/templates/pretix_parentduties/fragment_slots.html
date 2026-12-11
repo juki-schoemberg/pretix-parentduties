@@ -3,7 +3,8 @@
 {% comment %}
     Duty slots grouped by category, built like pretix' product list on the shop front page.
     Parameters: groups [(category, slots)], input_type ("radio"/"checkbox"), input_name, id_prefix,
-    show_waitlist, waitlist_name, current_slot_id (optional), show_uncategorized_heading.
+    show_waitlist, waitlist_name, current_slot_id (optional), show_uncategorized_heading,
+    all_full (optional: no slot has a free spot, changes the waitlist hint).
     Each slot carries: checked, free, full, waitlisted.
 {% endcomment %}
 <div class="parentduties-slots">
@@ -86,7 +87,11 @@
     {% endfor %}
     {% if show_waitlist %}
         <p class="help-block" id="{{ id_prefix }}waitlist-help">
-            {% trans "Fully booked duty? Tick “Waitlist” – you keep the duty you choose now, and we will let you know when a spot becomes free." %}
+            {% if all_full %}
+                {% trans "Tick “Waitlist” for the duties you could take on – we will let you know when a spot becomes free." %}
+            {% else %}
+                {% trans "Fully booked duty? Tick “Waitlist” – you keep the duty you choose now, and we will let you know when a spot becomes free." %}
+            {% endif %}
         </p>
     {% endif %}
 </div>

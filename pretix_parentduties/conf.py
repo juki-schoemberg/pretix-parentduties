@@ -31,6 +31,8 @@ DEFAULTS = {
     "parentduties_cannot_help_reason_required": (True, bool),
     "parentduties_sibling_code": (True, bool),
     "parentduties_allow_multiple": (False, bool),
+    # Sort fully booked duties to the end (checkout and duty page)
+    "parentduties_full_last": (False, bool),
     "parentduties_max_per_family": (2, int),
     "parentduties_ask_name": (ASK_REQUIRED, str),
     "parentduties_ask_phone": (ASK_OPTIONAL, str),

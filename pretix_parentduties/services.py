@@ -25,6 +25,9 @@ CHOICE_SIBLING = "sibling"
 CHOICE_CANNOT_HELP = "cannot_help"
 CHOICE_SKIP = "skip"
 CHOICE_FAMILY = "family"
+# Offered automatically when none of the duties for this cart has a free spot any more:
+# the order goes through and lands in the review list as an open duty.
+CHOICE_ALL_FULL = "all_full"
 
 VALID_ORDER_STATES = (Order.STATUS_PENDING, Order.STATUS_PAID)
 
@@ -123,18 +126,38 @@ def available_slots(event, item_ids=None, subevent_ids=None):
     return sorted(result, key=lambda s: s.sort_key)
 
 
+def no_free_slot(slots):
+    """True if none of the given (offered) slots has a free spot – also if there is none at all."""
+    return not any(not slot.is_full() for slot in slots)
+
+
 def ordered_slots(qs):
     """Slots of a queryset in display order (category order, then slot position)."""
     return sorted(qs.select_related("category"), key=lambda s: s.sort_key)
 
 
-def group_by_category(slots):
-    """``[(category or None, [slots])]`` in display order; uncategorized slots last."""
+def _slot_full(slot):
+    # views may set ``full`` themselves (e.g. the family's own slot never counts as full)
+    full = getattr(slot, "full", None)
+    return slot.is_full() if full is None else bool(full)
+
+
+def group_by_category(slots, full_last=False):
+    """``[(category or None, [slots])]`` in display order; uncategorized slots last.
+
+    With ``full_last`` (setting "Fully booked duties at the end"), fully booked slots move to
+    the end of their category and categories without any free slot move behind all others,
+    so the duties that still need families come first. Otherwise the order is unchanged.
+    """
     groups = []
     for slot in sorted(slots, key=lambda s: s.sort_key):
         if not groups or groups[-1][0] != slot.category:
             groups.append((slot.category, []))
         groups[-1][1].append(slot)
+    if full_last:
+        # sorted() is stable: the configured order is kept within "free" and "full"
+        groups = [(cat, sorted(group, key=_slot_full)) for cat, group in groups]
+        groups.sort(key=lambda g: all(_slot_full(s) for s in g[1]))
     return groups
 
 
@@ -310,16 +333,20 @@ def create_signups_for_order(order, data=None):
                 else:
                     _log(order, "pretix_parentduties.signup.created", signup)
             primary = created[0] if created else None
-            if primary is not None and primary.slot_id and waitlist_active(event):
-                from .models import DutyWaitlistEntry
-                for slot_id in data.get("waitlist") or []:
-                    wslot = DutySlot.objects.filter(event=event, pk=slot_id).first()
-                    if wslot and wslot.pk not in {c.slot_id for c in created}:
-                        DutyWaitlistEntry.objects.get_or_create(
-                            slot=wslot, signup=primary, defaults={"event": event},
-                        )
-                        _log(order, "pretix_parentduties.waitlist.joined", primary,
-                             waitlist_slot=wslot.pk, waitlist_slot_name=str(wslot))
+            if primary is not None and primary.slot_id:
+                _join_checkout_waitlist(order, primary, data, exclude={c.slot_id for c in created})
+        elif choice == CHOICE_ALL_FULL:
+            # All duties were taken: open duty in the review list, admins assign it (or the
+            # waitlist moves the family into a spot that becomes free).
+            with language(event.settings.locale, event.settings.region):
+                note = _("All parent duties were already taken at the time of registration.")
+            common["note"] = "\n".join(n for n in (note, common["note"]) if n)
+            signup = DutySignup.objects.create(
+                kind=DutySignup.KIND_SLOT, slot=None, status=DutySignup.STATUS_NEEDS_REVIEW, **common,
+            )
+            created.append(signup)
+            _log(order, "pretix_parentduties.signup.created", signup, all_full=True)
+            _join_checkout_waitlist(order, signup, data)
         elif choice == CHOICE_SIBLING:
             code = (data.get("sibling_code") or "").strip().upper()
             root = find_signup_by_code(event, code, exclude_order=order)
@@ -353,6 +380,22 @@ def create_signups_for_order(order, data=None):
             created.append(signup)
             _log(order, "pretix_parentduties.signup.created", signup)
     return created
+
+
+def _join_checkout_waitlist(order, signup, data, exclude=()):
+    """Waitlist entries the parents ticked in the checkout step."""
+    event = order.event
+    if not waitlist_active(event):
+        return
+    from .models import DutyWaitlistEntry
+    for slot_id in data.get("waitlist") or []:
+        wslot = DutySlot.objects.filter(event=event, pk=slot_id).first()
+        if wslot and wslot.pk not in exclude:
+            DutyWaitlistEntry.objects.get_or_create(
+                slot=wslot, signup=signup, defaults={"event": event},
+            )
+            _log(order, "pretix_parentduties.waitlist.joined", signup,
+                 waitlist_slot=wslot.pk, waitlist_slot_name=str(wslot))
 
 
 def max_duties(event):

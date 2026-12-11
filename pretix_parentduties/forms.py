@@ -8,7 +8,8 @@ from i18nfield.forms import I18nFormField, I18nTextarea, I18nTextInput
 from . import conf
 from .models import DutyCategory, DutySignup, DutySlot, ItemDutyConfig, VoucherDutyConfig
 from .services import (
-    CHOICE_CANNOT_HELP, CHOICE_SIBLING, CHOICE_SKIP, CHOICE_SLOT, max_duties, waitlist_active,
+    CHOICE_ALL_FULL, CHOICE_CANNOT_HELP, CHOICE_SIBLING, CHOICE_SKIP, CHOICE_SLOT, max_duties, no_free_slot,
+    waitlist_active,
 )
 
 ASK_CHOICES = (
@@ -38,6 +39,10 @@ class DutyChoiceForm(forms.Form):
 
         choices = [(str(slot.pk), str(slot.name)) for slot in slots]
         self.alternatives = []
+        # Nothing left to choose: offer a way through instead of blocking the checkout.
+        self.all_full = no_free_slot(slots)
+        if self.all_full:
+            self.alternatives.append((CHOICE_ALL_FULL, _("All duties are already taken")))
         if s.parentduties_sibling_code:
             self.alternatives.append((CHOICE_SIBLING, _("A sibling is already registered")))
         if s.parentduties_allow_cannot_help:
@@ -61,9 +66,10 @@ class DutyChoiceForm(forms.Form):
             label=_("Order code of the sibling's registration"),
             help_text=_("You can find it in the confirmation email of the other registration."),
             required=False, max_length=190,
+            widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}),
         )
         self.fields["reason"] = forms.CharField(
-            label=_("Reason"), required=False, widget=forms.Textarea(attrs={"rows": 2}),
+            label=_("Reason"), required=False, widget=forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
         )
         if s.parentduties_ask_name != conf.ASK_OFF:
             self.fields["helper_name"] = forms.CharField(
@@ -113,7 +119,7 @@ class DutyChoiceForm(forms.Form):
         choice = alternatives[0] if alternatives else CHOICE_SLOT
         data["choice"] = choice
         data["slots"] = [int(v) for v in slot_values]
-        if data.get("waitlist") and choice != CHOICE_SLOT:
+        if data.get("waitlist") and choice not in (CHOICE_SLOT, CHOICE_ALL_FULL):
             self.add_error("waitlist", _("The waitlist is only available together with a duty you take on now."))
 
         s = self.event.settings
@@ -139,7 +145,7 @@ class DutyChoiceForm(forms.Form):
             "note": (d.get("reason") or "").strip() if choice == CHOICE_CANNOT_HELP else "",
             "helper_name": (d.get("helper_name") or "").strip() if choice == CHOICE_SLOT else "",
             "helper_phone": (d.get("helper_phone") or "").strip() if choice == CHOICE_SLOT else "",
-            "waitlist": [int(v) for v in d.get("waitlist") or []] if choice == CHOICE_SLOT else [],
+            "waitlist": [int(v) for v in d.get("waitlist") or []] if choice in (CHOICE_SLOT, CHOICE_ALL_FULL) else [],
         }
 
 
@@ -218,10 +224,13 @@ class DutySlotForm(I18nModelForm):
         fields = [
             "name", "description", "date", "time_from", "time_to", "capacity", "active",
         ]
+        # Native date/time pickers only accept ISO values ("2027-07-12", "14:00"). Without a fixed
+        # format Django renders the localized value ("12.07.2027"), which the browser discards –
+        # the field then appears empty when editing a slot.
         widgets = {
-            "date": forms.DateInput(attrs={"type": "date"}),
-            "time_from": forms.TimeInput(attrs={"type": "time"}),
-            "time_to": forms.TimeInput(attrs={"type": "time"}),
+            "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "time_from": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+            "time_to": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
         }
 
     def __init__(self, *args, **kwargs):
@@ -333,6 +342,12 @@ class ParentDutySettingsForm(SettingsForm):
     parentduties_sibling_code = forms.BooleanField(
         label=_("Sibling fallback via order code"), required=False,
         help_text=_("Families with different email addresses can refer to the registration of a sibling."),
+    )
+    parentduties_full_last = forms.BooleanField(
+        label=_("Show fully booked duties at the end"), required=False,
+        help_text=_("Duties with free spots come first, so families see right away where help is still needed. "
+                    "Within a category, the order defined here is kept; categories without free spots move "
+                    "to the end."),
     )
     parentduties_allow_multiple = forms.BooleanField(
         label=_("Allow several duties per family"), required=False,

@@ -1,0 +1,12 @@
+{% load i18n %}
+{% comment %}
+    A field that belongs to one option of the checkout step (e.g. the sibling's order code), rendered
+    as a sub-field right below the option. Parameters: field, required (shows "required" like pretix).
+    The input is not HTML-required: it only applies while its option is selected (checked in clean()).
+{% endcomment %}
+<div class="parentduties-alt-detail parentduties-subfield form-group{% if field.errors %} has-error{% endif %}">
+    <label class="control-label" for="{{ field.id_for_label }}">{{ field.label }}{% if required %}<i class="label-required">{% trans "required" context "form" %}</i>{% endif %}</label>
+    {{ field }}
+    {% for error in field.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
+    {% if field.help_text %}<p class="help-block">{{ field.help_text }}</p>{% endif %}
+</div>

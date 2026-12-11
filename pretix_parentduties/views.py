@@ -621,7 +621,9 @@ class OrderDutyView(EventViewMixin, OrderDetailMixin, TemplateView):
                     sl.free = sl.free_count()
                     sl.full = sl.is_full() and sl.pk != s.slot_id
                     sl.checked = str(sl.pk) == str(s.form["slot"].value())
-                s.slot_groups = services.group_by_category(s.form.slots)
+                s.slot_groups = services.group_by_category(
+                    s.form.slots, full_last=bool(self.request.event.settings.parentduties_full_last),
+                )
                 s.has_categories = any(cat is not None for cat, _slots in s.slot_groups)
                 s.id_prefix = f"ppd-{s.pk}-"
         return self.render_to_response(self.get_context_data(

@@ -54,6 +54,49 @@ def test_checkout_grouped_by_category_in_order(event, item, setup):
     assert "style=" not in html.split('class="parentduties-slots"')[1].split("checkout-button-row")[0]
 
 
+def _occupy(event, item, slot, n=1):
+    from .conftest import make_order
+    slot.capacity = n
+    slot.save()
+    for i in range(n):
+        services.create_signups_for_order(make_order(event, item, email=f"o{slot.pk}-{i}@x.de"),
+                                          {"choice": "slot", "slots": [slot.pk]})
+
+
+def test_full_last_ordering(event, item, setup):
+    s = setup
+    _occupy(event, item, s["sa"])  # first slot of "Aufbau" is full
+    _occupy(event, item, s["mo"])  # whole "Kuchen" category is full
+    _occupy(event, item, s["di"])
+
+    def grouped(full_last):
+        slots = services.available_slots(event)
+        return [(str(c.name) if c else None, names(g)) for c, g in services.group_by_category(slots, full_last)]
+
+    # switch off (default): order unchanged
+    assert grouped(False) == [
+        ("Aufbau", ["Aufbau Sa", "Aufbau Fr"]), ("Kuchen", ["Kuchen Mo", "Kuchen Di"]), (None, ["Sonstiges"]),
+    ]
+    # switch on: full slots at the end of their category, fully booked categories last
+    assert grouped(True) == [
+        ("Aufbau", ["Aufbau Fr", "Aufbau Sa"]), (None, ["Sonstiges"]), ("Kuchen", ["Kuchen Mo", "Kuchen Di"]),
+    ]
+
+
+def test_full_last_in_checkout(event, item, setup):
+    _occupy(event, item, setup["sa"])
+    event.settings.parentduties_full_last = True
+    q = Quota.objects.create(event=event, name="Alle", size=None)
+    q.items.add(item)
+    event.settings.attendee_names_asked = False
+    c = Client()
+    base = f"/{event.organizer.slug}/{event.slug}"
+    c.post(base + "/cart/add", {f"item_{item.pk}": "1"})
+    r = c.post(base + "/checkout/questions/", {"email": "a@x.de", "email_repeat": "a@x.de"}, follow=True)
+    order = re.findall(r'<h4 class="h4" id="ppd-slot-\d+-legend">([^<]+)</h4>', r.content.decode())
+    assert order == ["Aufbau Fr", "Aufbau Sa", "Kuchen Mo", "Kuchen Di", "Sonstiges"]
+
+
 def test_slot_reorder_into_other_category(event, setup, admin_client, category_cake):
     s = setup
     ids = [s["mo"].pk, s["fr"].pk, s["di"].pk]
@@ -165,3 +208,4 @@ def test_placeholder_category(event, item, setup):
 def test_presale_css_included(event):
     html = Client().get(f"/{event.organizer.slug}/{event.slug}/").content.decode()
     assert "pretix_parentduties/presale.css" in html
+    assert "pretix_parentduties/presale.js" in html

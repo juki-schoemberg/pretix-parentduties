@@ -50,13 +50,38 @@
     }
 }
 
-/* details of an alternative (e.g. the sibling's order code): only while it is selected */
+/* details of an alternative (e.g. the sibling's order code): a sub-field right below the option,
+   only while it is selected (presale.js does the same where :has is not supported) */
 .parentduties-alt .parentduties-alt-detail {
     display: none;
-    margin-top: 10px;
 }
 .parentduties-alt:has(input[name="parentduties-duty"]:checked) .parentduties-alt-detail {
     display: block;
+}
+.parentduties-alt .parentduties-subfield {
+    margin: 8px 0 4px;
+    padding-left: 12px;
+    border-left: 3px solid #ddd;
+    font-weight: normal;
+}
+.parentduties-alt .parentduties-subfield .control-label {
+    display: block;
+    text-align: left;
+    padding-top: 0;
+    margin-bottom: 4px;
+}
+.parentduties-alt .parentduties-subfield .label-required {
+    display: inline;
+    margin-left: 4px;
+}
+.parentduties-alt .parentduties-subfield .label-required:before {
+    content: "(";
+}
+.parentduties-alt .parentduties-subfield .label-required:after {
+    content: ")";
+}
+.parentduties-alt .parentduties-subfield input.form-control {
+    max-width: 16em;
 }
 
 /* "Who will help?" only matters for a duty: hide it while an alternative is selected and no duty
@@ -66,4 +91,10 @@
 }
 .parentduties-helper .form-horizontal {
     margin-top: 10px;
+}
+
+/* hint below an alternative, e.g. "All duties are already taken" */
+.parentduties-alt .parentduties-alt-help {
+    margin: 0 0 4px;
+    font-weight: normal;
 }

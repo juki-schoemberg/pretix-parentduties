@@ -9,8 +9,8 @@ from pretix.presale.views import CartMixin
 from .forms import DutyChoiceForm
 from .models import DutySlot
 from .services import (
-    CHOICE_CANNOT_HELP, CHOICE_FAMILY, CHOICE_SIBLING, CHOICE_SLOT, SESSION_KEY, available_slots, find_family_signup,
-    group_by_category, is_live, positions_trigger,
+    CHOICE_ALL_FULL, CHOICE_CANNOT_HELP, CHOICE_FAMILY, CHOICE_SIBLING, CHOICE_SLOT, SESSION_KEY, available_slots,
+    find_family_signup, group_by_category, is_live, no_free_slot, positions_trigger,
 )
 
 
@@ -50,6 +50,15 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
             item_ids=self.cart_item_ids,
             subevent_ids=self.cart_subevent_ids if self.request.event.has_subevents else None,
         )
+
+    @cached_property
+    def contact_phone(self):
+        """Phone number from "Your information" (if pretix asks for it), to prefill the helper's phone."""
+        phone = (self.cart_session.get("contact_form_data") or {}).get("phone")
+        if not phone:
+            return ""
+        from pretix.base.templatetags.phone_format import phone_format
+        return phone_format(phone, html=False)
 
     @cached_property
     def family_signup(self):
@@ -95,11 +104,16 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
             )
         elif stored.get("choice"):
             initial["duty"] = stored["choice"]
+        elif no_free_slot(self.slots):
+            # nothing left to choose: preselect the way through
+            initial["duty"] = [CHOICE_ALL_FULL] if self.request.event.settings.parentduties_allow_multiple else (
+                CHOICE_ALL_FULL
+            )
         initial["waitlist"] = [str(pk) for pk in stored.get("waitlist") or []]
         initial["sibling_code"] = stored.get("sibling_code", "")
         initial["reason"] = stored.get("note", "")
         initial["helper_name"] = stored.get("helper_name", "")
-        initial["helper_phone"] = stored.get("helper_phone", "")
+        initial["helper_phone"] = stored.get("helper_phone") or self.contact_phone
         return DutyChoiceForm(
             data=self.request.POST if self.request.method == "POST" else None,
             event=self.request.event,
@@ -136,6 +150,7 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
         waitlisted = self.form["waitlist"].value() if "waitlist" in self.form.fields else []
         waitlisted = {str(v) for v in waitlisted or []}
         ctx["waitlist_offered"] = self.form.waitlist_offered
+        ctx["all_full"] = self.form.all_full
 
         for slot in self.slots:
             slot.checked = str(slot.pk) in selected
@@ -143,13 +158,29 @@ class ParentDutyStep(CartMixin, TemplateFlowStep):
             slot.full = slot.is_full()
             slot.waitlisted = str(slot.pk) in waitlisted
         # [(category or None, slots)] in the order defined in the backend
-        ctx["slot_groups"] = group_by_category(self.slots)
+        ctx["slot_groups"] = group_by_category(
+            self.slots, full_last=bool(self.request.event.settings.parentduties_full_last),
+        )
         ctx["has_categories"] = any(cat is not None for cat, _slots in ctx["slot_groups"])
         offered = {v for v, _label in self.form.alternatives}
         ctx["offer_sibling"] = CHOICE_SIBLING in offered
         ctx["offer_cannot_help"] = CHOICE_CANNOT_HELP in offered
+        ctx["step_required"] = bool(self.request.event.settings.parentduties_required)
+        ctx["reason_required"] = bool(self.request.event.settings.parentduties_cannot_help_reason_required)
+        help_texts = {
+            CHOICE_SIBLING: _(
+                "We normally recognise siblings automatically by the email address. This option is only "
+                "meant for families who ordered with a different email address than for the other "
+                "registration: please enter the order code of the sibling's registration."
+            ),
+            CHOICE_ALL_FULL: _(
+                "You can still complete your registration. We have made a note of your family and will get "
+                "in touch if we need help after all."
+            ),
+        }
         ctx["alternatives"] = [
-            {"value": v, "label": label, "checked": v in selected} for v, label in self.form.alternatives
+            {"value": v, "label": label, "checked": v in selected, "help": help_texts.get(v, "")}
+            for v, label in self.form.alternatives
         ]
         return ctx
 
