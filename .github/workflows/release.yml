@@ -18,6 +18,20 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Check that the tag matches the package version
+        # The package version comes from pyproject.toml, not from the tag. Stop before building
+        # if they differ (e.g. a release created before the version bump was merged).
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          INIT=$(python -c 'import re; print(re.search(r"__version__ = \"([^\"]+)\"", open("pretix_parentduties/__init__.py").read()).group(1))')
+          echo "Tag: $TAG, pyproject.toml: $VERSION, __init__.py: $INIT"
+          if [ "${TAG#v}" != "$VERSION" ] || [ "$INIT" != "$VERSION" ]; then
+            echo "::error::Release tag $TAG does not match the package version $VERSION (__init__.py: $INIT). Bump the version on main first, then create the release (tag v$VERSION) from main."
+            exit 1
+          fi
+
       - name: Install gettext
         run: sudo apt-get update && sudo apt-get install -y gettext
 
